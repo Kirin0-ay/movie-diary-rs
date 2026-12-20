@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观影读记</title>
+<script>
+  try {
+    if (localStorage.getItem('medialog-theme') === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  } catch (_) {}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 全量内联 SVG 图标库，完全离线可用 -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-all" viewBox="0 0 24 24"><path d="M12 3.2 3.4 7.9 12 12.6l8.6-4.7L12 3.2Z"/><path d="m3.4 12 8.6 4.7 8.6-4.7"/><path d="m3.4 16.1 8.6 4.7 8.6-4.7"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10.3 5.2 8 4.5 5.4 4.5H3.8v13h1.6c2.6 0 4.9.7 6.6 2 1.7-1.3 4-2 6.6-2h1.6v-13h-1.6c-2.6 0-4.9.7-6.6 2Z"/><path d="M12 6.6v12.9"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="2.2"/><path d="M7.6 4.2v15.6M16.4 4.2v15.6M3.2 9.4h4.4M3.2 14.6h4.4M16.4 9.4h4.4M16.4 14.6h4.4"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="6.4" width="18" height="12.6" rx="2.2"/><path d="m8.4 3 3.6 3.4L15.6 3"/></symbol>
+  <symbol id="i-anime" viewBox="0 0 24 24"><path d="M11 3.6 12.7 8.7l5.1 1.7-5.1 1.7L11 17.2 9.3 12.1 4.2 10.4l5.1-1.7L11 3.6Z"/><path d="m18 14.6.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8.8-2.4Z"/></symbol>
+  <symbol id="i-manga" viewBox="0 0 24 24"><rect x="3.4" y="4" width="17.2" height="16" rx="2.2"/><path d="M3.4 10h17.2M10.2 10v10M15 4v6"/></symbol>
+  <symbol id="i-lightnovel" viewBox="0 0 24 24"><path d="M20 4c-4.6 0-8.1 2-10.1 5.5C8.3 12.2 7 16 7 16l1 1s3.8-.3 6.6-2.6C17.4 12 20 8.6 20 4Z"/><path d="M4 20 13.4 10.6"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><rect x="2.6" y="7" width="18.8" height="10.6" rx="5.3"/><path d="M7.6 10.4v3.2M6 12h3.2"/><circle cx="15.6" cy="10.9" r=".95" fill="currentColor" stroke="none"/><circle cx="18.2" cy="13.4" r=".95" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v10.5m0 0-4-4m4 4 4-4"/><path d="M4 15.5v2.7A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8v-2.7"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4.5m0 0-4 4m4-4 4 4"/><path d="M4 15.5v2.7A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8v-2.7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.4 7.6A1.6 1.6 0 0 1 5 6h3.9l2 2.4h8.1a1.6 1.6 0 0 1 1.6 1.6v7.4a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6V7.6Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M10.6 3.8 12.3 8.7l4.9 1.7-4.9 1.7-1.7 4.9-1.7-4.9-4.9-1.7 4.9-1.7 1.7-4.9Z"/><path d="M18 14.6v5.2M15.4 17.2h5.2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.6 11.3V5.2A1.6 1.6 0 0 1 5.2 3.6h6.1a1.6 1.6 0 0 1 1.1.5l7.9 7.9a1.6 1.6 0 0 1 0 2.2l-6.1 6.1a1.6 1.6 0 0 1-2.2 0l-7.9-7.9a1.6 1.6 0 0 1-.5-1.1Z"/><circle cx="8.1" cy="8.1" r="1.3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.4 16.4v-4.6M12.4 16.4V8.2M16.4 16.4v-6.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.8 14.4A8.4 8.4 0 1 1 9.6 4.2a6.9 6.9 0 0 0 10.2 10.2Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.8 12H5M19 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6.2" rx="7.4" ry="3"/><path d="M4.6 6.2v5.8c0 1.7 3.3 3 7.4 3s7.4-1.3 7.4-3V6.2"/><path d="M4.6 12v5.8c0 1.7 3.3 3 7.4 3s7.4-1.3 7.4-3V12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.6 15.6 4.8 4.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3.3 14.6 8.6l5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.3Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.4-4.4-7.4-9.6A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 7.4 3.1c0 5.2-7.4 9.6-7.4 9.6Z"/></symbol>
+  <symbol id="i-heart-fill" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20.2s-7.4-4.4-7.4-9.6A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 7.4 3.1c0 5.2-7.4 9.6-7.4 9.6Z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.1 2.4 3.2 5.3 3.2 8.4s-1.1 6-3.2 8.4c-2.1-2.4-3.2-5.3-3.2-8.4s1.1-6 3.2-8.4Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.6 3.6H7.4A1.8 1.8 0 0 0 5.6 5.4v13.2a1.8 1.8 0 0 0 1.8 1.8h9.2a1.8 1.8 0 0 0 1.8-1.8V8.2l-4.8-4.6Z"/><path d="M13.6 3.6v4.6h4.8"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2"/><path d="M3.6 9.6h16.8M3.6 14.4h16.8M9.6 4.6v14.8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.4-4.4M12 15l4.4-4.4"/><path d="M4.6 19.4h14.8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.6 7h14.8M9.4 7V5.2a1.2 1.2 0 0 1 1.2-1.2h2.8a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="m6.6 7 .8 11.4a1.6 1.6 0 0 0 1.6 1.5h5.9a1.6 1.6 0 0 0 1.6-1.5L17.4 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.6 4.6L19 7.6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M14.8 5.2 18.8 9.2 8.2 19.8H4.2v-4L14.8 5.2Z"/><path d="m12.8 7.2 4 4"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M18 13.5v4.3a1.7 1.7 0 0 1-1.7 1.7H6.2a1.7 1.7 0 0 1-1.7-1.7V7.7A1.7 1.7 0 0 1 6.2 6h4.3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><circle cx="12" cy="7.9" r=".95" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.1 1.1"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.1-1.1"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.6 13.4 6.2 5.6A1.6 1.6 0 0 1 7.7 4.6h8.6a1.6 1.6 0 0 1 1.5 1l2.6 7.8v4.4a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6v-4.4Z"/><path d="M3.6 13.4h4.6l1.2 2.4h5.2l1.2-2.4h4.6"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <!-- 左侧档案栏 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-seal" aria-hidden="true">記</div>
+      <div class="brand-copy">
+        <h1>观影读记</h1>
+        <p>本地书影手账</p>
+      </div>
+    </div>
+
+    <div class="side-scroll">
+      <section class="side-section">
+        <nav class="nav-list" id="typeNav" aria-label="介质分类">
+          <button type="button" class="nav-item active" data-type="">
+            <span class="nav-ico"><svg class="ico"><use href="#i-all"/></svg></span>
+            <span class="nav-label">全部收藏</span>
+            <em id="countAll">0</em>
+          </button>
+          <button type="button" class="nav-item" data-type="book">
+            <span class="nav-ico"><svg class="ico"><use href="#i-book"/></svg></span>
+            <span class="nav-label">图书</span>
+            <em id="countBook">0</em>
+          </button>
+          <button type="button" class="nav-item" data-type="movie">
+            <span class="nav-ico"><svg class="ico"><use href="#i-film"/></svg></span>
+            <span class="nav-label">电影</span>
+            <em id="countMovie">0</em>
+          </button>
+          <button type="button" class="nav-item" data-type="tv">
+            <span class="nav-ico"><svg class="ico"><use href="#i-tv"/></svg></span>
+            <span class="nav-label">剧集</span>
+            <em id="countTv">0</em>
+          </button>
+          <button type="button" class="nav-item" data-type="anime">
+            <span class="nav-ico"><svg class="ico"><use href="#i-anime"/></svg></span>
+            <span class="nav-label">动画</span>
+            <em id="countAnime">0</em>
+          </button>
+          <button type="button" class="nav-item" data-type="manga">
+            <span class="nav-ico"><svg class="ico"><use href="#i-manga"/></svg></span>
+            <span class="nav-label">漫画</span>
+            <em id="countManga">0</em>
+          </button>
+          <button type="button" class="nav-item" data-type="lightnovel">
+            <span class="nav-ico"><svg class="ico"><use href="#i-lightnovel"/></svg></span>
+            <span class="nav-label">轻小说</span>
+            <em id="countLightnovel">0</em>
+          </button>
+          <button type="button" class="nav-item" data-type="game">
+            <span class="nav-ico"><svg class="ico"><use href="#i-game"/></svg></span>
+            <span class="nav-label">游戏</span>
+            <em id="countGame">0</em>
+          </button>
+        </nav>
+      </section>
+
+      <section class="side-section">
+        <h2 class="side-heading">快捷视图</h2>
+        <div class="nav-list">
+          <button type="button" class="nav-item" id="btnFavFilter">
+            <span class="nav-ico fav-ico"><svg class="ico"><use href="#i-heart-fill"/></svg></span>
+            <span class="nav-label">特别喜欢</span>
+            <em id="countFav">0</em>
+          </button>
+          <button type="button" class="nav-item" id="btnGenres">
+            <span class="nav-ico"><svg class="ico"><use href="#i-folder"/></svg></span>
+            <span class="nav-label">题材书架</span>
+          </button>
+          <button type="button" class="nav-item" id="btnStats">
+            <span class="nav-ico"><svg class="ico"><use href="#i-chart"/></svg></span>
+            <span class="nav-label">数据统计</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <h2 class="side-heading">进度状态</h2>
+        <div class="status-pills" id="statusChips">
+          <button type="button" class="pill active" data-status=""><i class="dot"></i><span>全部</span></button>
+          <button type="button" class="pill" data-status="wish"><i class="dot wish"></i><span data-st-label="wish">想看</span></button>
+          <button type="button" class="pill" data-status="doing"><i class="dot doing"></i><span data-st-label="doing">在看</span></button>
+          <button type="button" class="pill" data-status="done"><i class="dot done"></i><span data-st-label="done">看过</span></button>
+          <button type="button" class="pill" data-status="dropped"><i class="dot dropped"></i><span data-st-label="dropped">弃了</span></button>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <h2 class="side-heading">常用标签</h2>
+        <div class="tag-cloud" id="tagCloud"><span class="side-empty">记录标签后会自动出现在这里</span></div>
+      </section>
+    </div>
+
+    <div class="sidebar-foot">
+      <button type="button" class="foot-btn" id="btnImport" title="导入 CSV / JSON">
+        <svg class="ico"><use href="#i-import"/></svg><span>导入</span>
+      </button>
+      <button type="button" class="foot-btn" id="btnExport" title="导出备份">
+        <svg class="ico"><use href="#i-export"/></svg><span>导出</span>
+      </button>
+      <button type="button" class="foot-btn" id="btnEnrich" title="自动补全缺失的封面与简介">
+        <svg class="ico"><use href="#i-sparkle"/></svg><span>补全</span>
+      </button>
+      <button type="button" class="foot-btn" id="btnTheme" title="切换日间/夜间模式">
+        <svg class="ico ico-moon"><use href="#i-moon"/></svg>
+        <svg class="ico ico-sun"><use href="#i-sun"/></svg>
+        <span id="themeLabel">夜间</span>
+      </button>
+      <button type="button" class="foot-btn span-2" id="btnDataFolder" hidden>
+        <svg class="ico"><use href="#i-folder"/></svg><span>打开数据目录</span>
+      </button>
+      <a class="foot-btn span-2" id="browserBackupLink" href="/api/export?format=json" download>
+        <svg class="ico"><use href="#i-database"/></svg><span>下载 JSON 备份</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- 右侧主内容区 -->
+  <main class="workspace">
+    <!-- 桌面端原生拖拽窗口栏 -->
+    <div class="window-bar">
+      <div class="window-drag" id="windowDrag">
+        <span class="window-title">观影读记 · 个人书影档案</span>
+      </div>
+      <div class="window-controls" id="windowControls">
+        <button type="button" data-window="minimize" aria-label="最小化" title="最小化">
+          <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+        </button>
+        <button type="button" data-window="maximize" aria-label="最大化" title="最大化 / 还原">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+        </button>
+        <button type="button" data-window="close" class="close" aria-label="关闭" title="关闭">
+          <svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 顶部标题与工具栏 -->
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="headline">
+          <h1 id="viewTitle">全部收藏</h1>
+          <p id="viewSub">正在读取本地档案…</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn ghost" id="btnOnline" title="从 Bangumi / 豆瓣搜索并导入">
+            <svg class="ico"><use href="#i-globe"/></svg><span>在线添加</span>
+          </button>
+          <button type="button" class="btn primary" id="btnAdd" title="新建一条记录（快捷键 N）">
+            <svg class="ico"><use href="#i-plus"/></svg><span>记一笔</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索片名、书名、作者、标签、观后感…" autocomplete="off">
+          <button type="button" class="search-clear" id="btnClearSearch" aria-label="清空搜索" hidden>
+            <svg class="ico"><use href="#i-x"/></svg>
+          </button>
+          <kbd>/</kbd>
+        </label>
+
+        <select id="sortSelect" class="select" aria-label="排序方式">
+          <option value="updated">最近更新</option>
+          <option value="watched">观看 / 读完日期</option>
+          <option value="rating">评分从高到低</option>
+          <option value="year">发行年份</option>
+          <option value="title">标题 A → Z</option>
+        </select>
+
+        <div class="seg" id="groupToggle" role="group" aria-label="组织方式">
+          <button type="button" class="active" data-group="all">平铺</button>
+          <button type="button" data-group="genre">按题材</button>
+        </div>
+
+        <div class="seg icon-seg" id="viewToggle" role="group" aria-label="视图切换">
+          <button type="button" class="active" data-view="grid" title="海报墙视图" aria-label="海报墙视图">
+            <svg class="ico"><use href="#i-grid"/></svg>
+          </button>
+          <button type="button" class="btn-view-list" data-view="list" title="明细列表视图" aria-label="明细列表视图">
+            <svg class="ico"><use href="#i-list"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="activeFilters" class="active-filters" hidden></div>
+    </header>
+
+    <!-- 主滚动视口 -->
+    <div class="content-scroll" id="contentScroll">
+      <section id="gridView">
+        <div id="grid" class="grid"></div>
+        <div id="empty" class="empty" hidden>
+          <div class="empty-badge"><svg class="ico"><use href="#i-inbox"/></svg></div>
+          <h3 id="emptyTitle">书影档案还是空的</h3>
+          <p id="emptyDesc">可以从 Bangumi / 豆瓣在线搜索添加，也可以手动记下刚看完的作品，或先载入几条示例看看效果。</p>
+          <div class="empty-actions" id="emptyActions">
+            <button type="button" class="btn primary" id="emptySearch"><svg class="ico"><use href="#i-globe"/></svg><span>在线添加</span></button>
+            <button type="button" class="btn ghost" id="emptyAdd"><svg class="ico"><use href="#i-plus"/></svg><span>手动记一笔</span></button>
+            <button type="button" class="btn subtle" id="emptyDemo"><svg class="ico"><use href="#i-sparkle"/></svg><span>加载示例数据</span></button>
+          </div>
+          <div class="empty-hint">快捷键 <kbd>N</kbd> 记一笔 · <kbd>/</kbd> 搜索 · 点击任意卡片右侧阅览详情</div>
+        </div>
+      </section>
+
+      <section id="genreView" class="genre-view" hidden></section>
+      <section id="statsView" class="stats-view" hidden></section>
+    </div>
+  </main>
+</div>
+
+<!-- 右侧沉浸式作品详情抽屉 -->
+<div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+<aside id="detailDrawer" class="detail-drawer" aria-hidden="true">
+  <header class="drawer-head">
+    <div class="drawer-badges" id="drawerBadges"></div>
+    <div class="drawer-head-actions">
+      <button type="button" class="icon-btn" id="drawerFavBtn" title="特别喜欢" aria-label="特别喜欢">
+        <svg class="ico"><use href="#i-heart"/></svg>
+      </button>
+      <button type="button" class="btn ghost sm" id="drawerEditBtn">
+        <svg class="ico"><use href="#i-edit"/></svg><span>编辑</span>
+      </button>
+      <button type="button" class="icon-btn" id="drawerCloseBtn" aria-label="关闭详情">
+        <svg class="ico"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="drawer-body" id="drawerBody"></div>
+  <footer class="drawer-foot" id="drawerFoot"></footer>
+</aside>
+
+<!-- 记录编辑弹窗 -->
+<dialog id="editorDialog" class="dialog editor-dialog">
+  <form id="editorForm" novalidate>
+    <header class="dialog-head">
+      <div class="dialog-title">
+        <p class="eyebrow" id="editorEyebrow">新增记录</p>
+        <h2 id="editorHeading">记一笔</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button>
+    </header>
+
+    <div class="editor-body">
+      <aside class="editor-side">
+        <div class="cover-preview" id="coverPreview">
+          <div class="cover-fallback" id="coverFallback"><span id="coverInitial">影</span><small>封面预览</small></div>
+          <img id="coverImg" alt="" hidden referrerpolicy="no-referrer">
+        </div>
+        <button type="button" class="btn ghost block" id="btnSearchFromEditor">
+          <svg class="ico"><use href="#i-search"/></svg><span>匹配在线元数据</span>
+        </button>
+        <div class="side-meta">
+          <span class="source-chip" id="sourceChip">手动记录</span>
+          <span class="douban-score" id="doubanScore" hidden></span>
+        </div>
+        <label class="fav-toggle">
+          <input type="checkbox" id="f-favorite">
+          <span class="fav-box"><svg class="ico"><use href="#i-heart-fill"/></svg></span>
+          <span>标记为特别喜欢</span>
+        </label>
+        <p class="side-tip">封面、年份与简介可从 Bangumi / 豆瓣一键填入；评分和观后感始终只属于你。</p>
+      </aside>
+
+      <div class="editor-main">
+        <div class="type-tabs" id="typeTabs">
+          <label><input type="radio" name="f-type" value="book"><span>图书</span></label>
+          <label><input type="radio" name="f-type" value="movie" checked><span>电影</span></label>
+          <label><input type="radio" name="f-type" value="tv"><span>剧集</span></label>
+          <label><input type="radio" name="f-type" value="anime"><span>动画</span></label>
+          <label><input type="radio" name="f-type" value="manga"><span>漫画</span></label>
+          <label><input type="radio" name="f-type" value="lightnovel"><span>轻小说</span></label>
+          <label><input type="radio" name="f-type" value="game"><span>游戏</span></label>
+        </div>
+
+        <label class="field">
+          <span class="field-label">标题 <b>*</b></span>
+          <input id="f-title" maxlength="300" autocomplete="off" placeholder="片名 / 书名 / 游戏名">
+        </label>
+
+        <div class="row">
+          <label class="field"><span class="field-label">年份</span><input id="f-year" inputmode="numeric" maxlength="4" placeholder="2024"></label>
+          <label class="field"><span class="field-label" id="labelCreator">导演</span><input id="f-creator" maxlength="300" placeholder="王家卫"></label>
+        </div>
+
+        <div class="row">
+          <label class="field"><span class="field-label" id="labelExtra">主演</span><input id="f-extra" maxlength="500" placeholder="梁朝伟 / 张曼玉"></label>
+          <label class="field"><span class="field-label">国家 / 地区</span><input id="f-country" maxlength="100" placeholder="中国香港"></label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span class="field-label">题材（用 / 分隔）</span>
+            <input id="f-genres" maxlength="300" placeholder="剧情 / 爱情">
+            <div class="quick-suggest" id="genreSuggest"></div>
+          </label>
+          <label class="field">
+            <span class="field-label">标签（用逗号分隔）</span>
+            <input id="f-tags" maxlength="300" placeholder="王家卫, 华语电影">
+            <div class="quick-suggest" id="tagSuggest"></div>
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field"><span class="field-label">状态</span>
+            <select id="f-status">
+              <option value="wish">想看</option>
+              <option value="doing">在看</option>
+              <option value="done">看过</option>
+              <option value="dropped">弃了</option>
+            </select>
+          </label>
+          <label class="field"><span class="field-label" id="labelWatched">观看时间</span><input id="f-watched" type="datetime-local" step="60"></label>
+        </div>
+
+        <div class="field rating-field">
+          <span class="field-label">我的评分（支持半星）</span>
+          <div class="rating-input" id="ratingInput"></div>
+        </div>
+
+        <details class="more">
+          <summary><svg class="ico"><use href="#i-chevron-right"/></svg>更多字段 · 原名 / 外部链接 / 封面地址</summary>
+          <div class="more-body">
+            <div class="row">
+              <label class="field"><span class="field-label">原名</span><input id="f-original" maxlength="300" placeholder="In the Mood for Love"></label>
+              <label class="field"><span class="field-label">条目链接</span><input id="f-link" maxlength="2000" placeholder="https://movie.douban.com/subject/…"></label>
+            </div>
+            <label class="field"><span class="field-label">封面图片地址</span><input id="f-cover" maxlength="2000" placeholder="https://…"></label>
+          </div>
+        </details>
+
+        <div class="editor-tabs" id="editorTabs">
+          <button type="button" class="active" data-tab="review">我的观后感</button>
+          <button type="button" data-tab="quote">金句摘录</button>
+          <button type="button" data-tab="summary">剧情 / 内容简介</button>
+        </div>
+        <div class="tab-panel" data-panel="review">
+          <textarea id="f-review" rows="6" placeholder="看完之后想留下的感受、细节或碎碎念…"></textarea>
+        </div>
+        <div class="tab-panel" data-panel="quote" hidden>
+          <textarea id="f-quote" rows="6" placeholder="记下打动你的台词或段落…"></textarea>
+        </div>
+        <div class="tab-panel" data-panel="summary" hidden>
+          <textarea id="f-summary" rows="6" placeholder="从 Bangumi / 豆瓣自动获取，或手动粘贴简介"></textarea>
+        </div>
+
+        <input type="hidden" id="f-source">
+        <input type="hidden" id="f-source-id">
+      </div>
+    </div>
+
+    <footer class="dialog-foot">
+      <button type="button" class="btn danger ghost" id="btnDelete" hidden><svg class="ico"><use href="#i-trash"/></svg><span>删除</span></button>
+      <span class="foot-note">Ctrl / ⌘ + Enter 快速保存</span>
+      <button type="button" class="btn ghost" data-close>取消</button>
+      <button type="submit" class="btn primary" id="btnSave"><svg class="ico"><use href="#i-check"/></svg><span>保存记录</span></button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- 在线检索弹窗 -->
+<dialog id="searchDialog" class="dialog search-dialog">
+  <header class="dialog-head">
+    <div class="dialog-title">
+      <p class="eyebrow">Bangumi / 豆瓣元数据</p>
+      <h2>在线搜索并添加作品</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button>
+  </header>
+  <div class="search-panel">
+    <div class="seg wrap-seg" id="doubanType">
+      <button type="button" data-type="book">图书</button>
+      <button type="button" class="active" data-type="movie">电影</button>
+      <button type="button" data-type="tv">剧集</button>
+      <button type="button" data-type="anime">动画</button>
+      <button type="button" data-type="manga">漫画</button>
+      <button type="button" data-type="lightnovel">轻小说</button>
+      <button type="button" data-type="game">游戏</button>
+    </div>
+    <div class="search-row">
+      <input id="doubanQ" class="input" placeholder="输入作品名，例如：花样年华 / 葬送的芙莉莲" autocomplete="off">
+      <button type="button" class="btn primary" id="btnDoubanSearch"><svg class="ico"><use href="#i-search"/></svg><span>搜索</span></button>
+    </div>
+    <p class="hint">动画 / 漫画 / 轻小说优先查 Bangumi，电影 / 剧集 / 图书 / 游戏优先查豆瓣，不可用时自动回退。点选条目进入确认编辑，或点右侧「+ 想看」直接入库。</p>
+    <div id="searchStatus" class="search-status" hidden></div>
+    <div id="searchResults" class="search-results"></div>
+    <div class="paste-url">
+      <span class="paste-label"><svg class="ico"><use href="#i-link"/></svg>或直接粘贴豆瓣 / Bangumi 条目链接</span>
+      <div class="search-row">
+        <input id="doubanUrl" class="input" placeholder="https://bgm.tv/subject/400602 或 https://movie.douban.com/subject/1291557/">
+        <button type="button" class="btn ghost" id="btnDoubanUrl">读取链接</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 批量导入弹窗 -->
+<dialog id="importDialog" class="dialog import-dialog">
+  <header class="dialog-head">
+    <div class="dialog-title">
+      <p class="eyebrow">批量导入</p>
+      <h2>导入豆瓣 / Goodreads / Letterboxd / NeoDB</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button>
+  </header>
+  <div class="import-body">
+    <div class="tabs" id="importTabs">
+      <button type="button" class="active" data-tab="file">选择文件</button>
+      <button type="button" data-tab="paste">粘贴文本</button>
+    </div>
+    <div data-panel="file">
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="importFile" accept=".csv,.json,.txt" hidden>
+        <span class="dropzone-icon"><svg class="ico"><use href="#i-import"/></svg></span>
+        <strong>把 CSV / JSON 文件拖到这里，或点击选择</strong>
+        <span>自动识别 UTF-8 / GB18030 编码与表头列名，支持豆伴备份、Goodreads、Letterboxd 与通用表格。</span>
+        <em id="importFileName"></em>
+      </label>
+    </div>
+    <div data-panel="paste" hidden>
+      <textarea id="importText" rows="7" placeholder="粘贴 CSV 或 JSON 文本内容…"></textarea>
+    </div>
+
+    <div class="import-options">
+      <label class="field"><span class="field-label">作品类型</span>
+        <select id="importType">
+          <option value="auto">自动识别</option>
+          <option value="book">图书</option>
+          <option value="movie">电影</option>
+          <option value="tv">剧集</option>
+          <option value="anime">动画</option>
+          <option value="manga">漫画</option>
+          <option value="lightnovel">轻小说</option>
+          <option value="game">游戏</option>
+        </select>
+      </label>
+      <label class="field"><span class="field-label">默认状态</span>
+        <select id="importStatus">
+          <option value="auto">按数据判断</option>
+          <option value="done">看过 / 读过 / 玩过</option>
+          <option value="doing">在看 / 在读 / 在玩</option>
+          <option value="wish">想看 / 想读 / 想玩</option>
+        </select>
+      </label>
+      <label class="field"><span class="field-label">重复处理</span>
+        <select id="importMode">
+          <option value="skip">跳过重复</option>
+          <option value="update">仅补全空缺</option>
+          <option value="duplicate">保留两份</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="import-actions">
+      <button type="button" class="btn ghost" id="btnPreview">解析预览</button>
+      <span class="hint" id="importSummary"></span>
+    </div>
+
+    <div id="importPreview" class="import-preview"></div>
+
+    <label class="checkline">
+      <input type="checkbox" id="importEnrich">
+      <span>导入后自动补全缺失的封面与简介（低频抓取，较慢）</span>
+    </label>
+  </div>
+  <footer class="dialog-foot">
+    <span class="foot-note">数据仅保存在本机 SQLite，不上传云端。</span>
+    <button type="button" class="btn ghost" data-close>取消</button>
+    <button type="button" class="btn primary" id="btnDoImport" disabled>确认导入</button>
+  </footer>
+</dialog>
+
+<!-- 导出弹窗 -->
+<dialog id="exportDialog" class="dialog export-dialog">
+  <header class="dialog-head">
+    <div class="dialog-title">
+      <p class="eyebrow">备份与迁移</p>
+      <h2>导出你的书影档案</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button>
+  </header>
+  <div class="export-body">
+    <a class="export-card" href="/api/export?format=csv" download>
+      <span class="export-ico"><svg class="ico"><use href="#i-table"/></svg></span>
+      <strong>CSV 表格</strong>
+      <span>自带 UTF-8 BOM，Excel / Numbers 打开中文不乱码，适合整理与二次导入。</span>
+      <em><svg class="ico"><use href="#i-download"/></svg>下载 .csv</em>
+    </a>
+    <a class="export-card" href="/api/export?format=json" download>
+      <span class="export-ico"><svg class="ico"><use href="#i-file"/></svg></span>
+      <strong>JSON 完整备份</strong>
+      <span>保留全部原始字段，适合长期归档或编写个人脚本分析。</span>
+      <em><svg class="ico"><use href="#i-download"/></svg>下载 .json</em>
+    </a>
+    <p class="hint export-tip"><svg class="ico"><use href="#i-info"/></svg>本地数据库位于 <code>data/medialog.db</code>，直接复制整个 <code>data/</code> 目录即可完整备份（含封面缓存）。</p>
+  </div>
+</dialog>
+
+<!-- 题材管理弹窗 -->
+<dialog id="genreDialog" class="dialog genre-dialog">
+  <header class="dialog-head">
+    <div class="dialog-title">
+      <p class="eyebrow">题材书架</p>
+      <h2>管理自定义题材</h2>
+    </div>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button>
+  </header>
+  <div class="genre-body">
+    <p class="hint">题材书架按每条记录「题材」字段的第一项归类。重命名会同步更新所有关联记录；删除只移除预设类别，不会删除作品记录。</p>
+    <div class="genre-add">
+      <input id="genreNew" class="input" placeholder="新增题材，例如：赛博朋克 / 日常治愈" maxlength="60">
+      <button type="button" class="btn primary" id="btnAddGenre"><svg class="ico"><use href="#i-plus"/></svg><span>添加</span></button>
+    </div>
+    <div id="genreManagerList" class="genre-manager-list"></div>
+  </div>
+  <footer class="dialog-foot">
+    <span class="foot-note">编辑记录时也可直接点选这里的题材。</span>
+    <button type="button" class="btn ghost" data-close>完成</button>
+  </footer>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

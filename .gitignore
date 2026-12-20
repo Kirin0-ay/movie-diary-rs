@@ -1,0 +1,21 @@
+# Rust build artifacts
+/target/
+/dist/
+
+# Local runtime & user data (never commit personal libraries or caches)
+/data/
+/test-data/
+*.db
+*.db-shm
+*.db-wal
+/webview/
+
+# Local mirror config (optional, machine-specific)
+/.cargo/config.toml
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
